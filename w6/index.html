@@ -212,11 +212,11 @@
     </div>
   </div>
 
-  <!-- 隱藏的 Canvas 用於 1:1 裁切與 800px 壓縮 -->
-  <canvas id="compressCanvas" width="800" height="800" class="hidden"></canvas>
+  <!-- 隱藏的 Canvas 用於 1:1 裁切與 450px 壓縮（確保試算表儲存格完美相容） -->
+  <canvas id="compressCanvas" width="450" height="450" class="hidden"></canvas>
 
   <script>
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbytT-qB2UMieEdEnKoEikXbTdfYRmuDyyn8wy-ngVNOT0C-J4zG4ZfxegtIhZwlSXeW/exec"; 
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzuFYD9mvjUEvhMqPlVyQoE7NJAT8SJXL8arF4FwvptzkcT75-m4hOB_4w9VK-STj2e/exec"; 
 
     let compressedBase64A = "";
     let compressedBase64B = "";
@@ -258,10 +258,10 @@
           const sx = (img.width - minSide) / 2;
           const sy = (img.height - minSide) / 2;
 
-          ctx.clearRect(0, 0, 800, 800);
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 800, 800);
+          ctx.clearRect(0, 0, 450, 450);
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 450, 450);
 
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
           if (option === 'A') {
             compressedBase64A = dataUrl;
             document.getElementById('previewA').src = dataUrl;
@@ -461,7 +461,7 @@
               choice: choice
             })
           });
-          await new Promise(resolve => setTimeout(resolve, 800));
+          await new Promise(resolve => setTimeout(resolve, 1000));
         } else {
           if (choice === 'A') currentPollData.votesA += 1;
           if (choice === 'B') currentPollData.votesB += 1;
@@ -497,7 +497,7 @@
               pollId: currentPollId
             })
           });
-          await new Promise(resolve => setTimeout(resolve, 800));
+          await new Promise(resolve => setTimeout(resolve, 1000));
         } else {
           currentPollData.status = "revealed";
           localStorage.setItem("kitty_poll_" + currentPollId, JSON.stringify(currentPollData));
