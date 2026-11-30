@@ -9,99 +9,91 @@
   <style>
     body {
       font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
-      /* 夏威夷夕陽海灘漸層 + 陽光波點 */
-      background: linear-gradient(135deg, #FF9A9E 0%, #FECFEF 45%, #F6D365 100%);
-      background-attachment: fixed;
+      background-color: #FFF0E5;
+      background-image: radial-gradient(#E6A15C 2px, transparent 2px), radial-gradient(#FF69B4 1.5px, #FFF0E5 1.5px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
     }
-    .tanned-kitty-card {
-      /* 經典曬黑小麥焦糖膚色 */
-      background: linear-gradient(180deg, #D99B66 0%, #C68642 100%);
+    .kitty-card {
+      background: #D99B66;
       border: 4px solid #5C3317;
-      box-shadow: 0 10px 0 #7B3F00, 0 18px 30px rgba(92, 51, 23, 0.35);
+      box-shadow: 0 10px 0 #8D5524, 0 15px 25px rgba(92, 51, 23, 0.3);
     }
-    .tanned-inner-panel {
-      background: #FFF8F0;
-      border: 3px solid #8D5524;
-    }
-    .aloha-btn-primary {
+    .kitty-btn-primary {
       background: linear-gradient(180deg, #FF2A85 0%, #D90452 100%);
-      border: 3px solid #FFF5E4;
+      border: 3px solid #FFF8F0;
       box-shadow: 0 5px 0 #7A002E;
       transition: all 0.12s ease;
     }
-    .aloha-btn-primary:active {
+    .kitty-btn-primary:active {
       transform: translateY(4px);
       box-shadow: 0 1px 0 #7A002E;
     }
-    .aloha-btn-secondary {
+    .kitty-btn-secondary {
       background: #FFE5B4;
-      border: 3px solid #8D5524;
+      border: 3px solid #5C3317;
       color: #5C3317;
       box-shadow: 0 4px 0 #8D5524;
     }
-    .aloha-btn-secondary:active {
+    .kitty-btn-secondary:active {
       transform: translateY(3px);
       box-shadow: 0 1px 0 #8D5524;
     }
-    @keyframes swayHibiscus {
-      0%, 100% { transform: translateY(0px) rotate(-6deg) scale(1); }
-      50% { transform: translateY(-5px) rotate(6deg) scale(1.05); }
+    @keyframes floatBow {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50% { transform: translateY(-5px) rotate(4deg); }
     }
-    .animate-hibiscus {
-      animation: swayHibiscus 2.8s ease-in-out infinite;
+    .animate-bow {
+      animation: floatBow 2.8s ease-in-out infinite;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-4 text-[#4A2511]">
 
-  <!-- 曬黑 Kitty 主卡片容器 -->
-  <div class="tanned-kitty-card w-full max-w-md rounded-[2.2rem] p-6 relative overflow-visible mt-6">
+  <!-- 主卡片容器 -->
+  <div class="kitty-card w-full max-w-md rounded-[2.2rem] p-6 relative overflow-visible">
     
-    <!-- 曬黑小麥色貓耳朵 -->
+    <!-- 曬黑 Kitty 貓耳朵裝飾 -->
     <div class="absolute -top-7 left-8 w-14 h-14 bg-[#D99B66] border-t-4 border-l-4 border-[#5C3317] rounded-tl-2xl transform rotate-12 -z-10"></div>
     <div class="absolute -top-7 right-8 w-14 h-14 bg-[#D99B66] border-t-4 border-r-4 border-[#5C3317] rounded-tr-2xl transform -rotate-12 -z-10"></div>
 
-    <!-- 右上角隱藏彩蛋：夏威夷扶桑花管理員開票按鈕 -->
-    <button id="secretAdminBtn" onclick="triggerAdminReveal()" title="🌺 點擊提前開票" 
-            class="absolute -top-8 right-3 w-20 h-20 flex items-center justify-center cursor-pointer animate-hibiscus focus:outline-none z-20">
-      <svg viewBox="0 0 100 100" class="w-20 h-20 drop-shadow-md">
-        <!-- 5片桃紅扶桑花花瓣 -->
+    <!-- 右上角隱藏彩蛋：扶桑花管理員開票按鈕 -->
+    <button id="secretAdminBtn" onclick="triggerAdminReveal()" title="🌺" 
+            class="absolute -top-7 right-4 w-16 h-16 flex items-center justify-center cursor-pointer animate-bow focus:outline-none z-20">
+      <svg viewBox="0 0 100 100" class="w-16 h-16 drop-shadow-md">
         <circle cx="50" cy="24" r="18" fill="#FF1E7A" stroke="#5C3317" stroke-width="3"/>
         <circle cx="75" cy="42" r="18" fill="#FF2A85" stroke="#5C3317" stroke-width="3"/>
         <circle cx="65" cy="72" r="18" fill="#FF1E7A" stroke="#5C3317" stroke-width="3"/>
         <circle cx="35" cy="72" r="18" fill="#FF2A85" stroke="#5C3317" stroke-width="3"/>
         <circle cx="25" cy="42" r="18" fill="#FF1E7A" stroke="#5C3317" stroke-width="3"/>
-        <!-- 花心漸層與花蕊 -->
         <circle cx="50" cy="50" r="13" fill="#FFD166"/>
         <path d="M50 50 Q62 32 72 25" stroke="#FFF" stroke-width="3.5" stroke-linecap="round" fill="none"/>
         <circle cx="73" cy="24" r="3.5" fill="#FFEA00" stroke="#5C3317" stroke-width="1.5"/>
-        <circle cx="68" cy="21" r="2.5" fill="#FFEA00"/>
-        <circle cx="76" cy="29" r="2.5" fill="#FFEA00"/>
       </svg>
     </button>
 
     <!-- 頂部品牌標題 -->
-    <header class="text-center mb-4 pt-1">
-      <div class="inline-flex items-center gap-2 bg-[#FFF8F0] border-2 border-[#5C3317] px-4 py-1 rounded-full text-xs font-black text-[#8D5524] mb-2 shadow-xs">
-        <span>🌴 ALOHA TANNED KITTY</span>
+    <header class="text-center mb-5 pt-2">
+      <div class="inline-flex items-center gap-2 bg-[#FFF8F0] border-2 border-[#5C3317] px-4 py-1 rounded-full text-xs font-bold text-[#8D5524] mb-2">
+        <span>🌴 曬黑版 HELLO KITTY</span>
         <span id="modeBadge" class="bg-[#FF1E7A] text-white px-2 py-0.5 rounded-full text-[10px]">展示模式</span>
       </div>
       <h1 class="text-2xl font-black text-white drop-shadow-[0_2px_0_#5C3317] tracking-wide">
-        🌺 曬黑 Kitty 二選一投票機 🕶️
+        🌺 拍照二選一投票機 🌴
       </h1>
-      <!-- 曬黑 Kitty 經典小鬍鬚 + 陽光金黃鼻子 -->
-      <div class="flex items-center justify-center gap-4 mt-1.5">
-        <span class="w-7 h-1 bg-[#4A2511] rounded-full -rotate-6"></span>
-        <span class="w-4 h-3 bg-[#FFD700] border-2 border-[#4A2511] rounded-full inline-block shadow-xs"></span>
-        <span class="w-7 h-1 bg-[#4A2511] rounded-full rotate-6"></span>
+      <!-- Kitty 經典小鬍鬚 + 黃鼻子 -->
+      <div class="flex items-center justify-center gap-4 mt-1">
+        <span class="w-6 h-0.5 bg-[#4A2511] rounded-full -rotate-6"></span>
+        <span class="w-3.5 h-2.5 bg-[#FFD700] border-2 border-[#4A2511] rounded-full inline-block"></span>
+        <span class="w-6 h-0.5 bg-[#4A2511] rounded-full rotate-6"></span>
       </div>
     </header>
 
     <!-- 畫面 1：建立投票 (房主拍照出題) -->
-    <section id="createView" class="tanned-inner-panel rounded-3xl p-4 space-y-4">
+    <section id="createView" class="bg-[#FFF8F0] border-3 border-[#5C3317] rounded-3xl p-4 space-y-4">
       <div>
-        <label class="block text-sm font-black text-[#8D5524] mb-1">☀️ 今天要幫你決定什麼呢？</label>
-        <input id="questionInput" type="text" placeholder="例如：海邊穿比基尼還是連身泳衣？"
+        <label class="block text-sm font-bold text-[#8D5524] mb-1">☀️ 今天要幫你決定什麼呢？</label>
+        <input id="questionInput" type="text" placeholder="例如：午餐吃拉麵還是義大利麵？"
                class="w-full px-4 py-3 rounded-2xl border-3 border-[#C68642] bg-white focus:border-[#FF1E7A] focus:outline-none font-bold text-[#4A2511]" />
       </div>
 
@@ -109,13 +101,13 @@
       <div class="grid grid-cols-2 gap-3">
         <!-- 選項 A -->
         <div class="flex flex-col items-center">
-          <span class="text-xs font-black bg-[#FF1E7A] text-white border-2 border-[#5C3317] px-3 py-0.5 rounded-full mb-1.5">選項 A</span>
-          <label for="fileInputA" class="w-full aspect-square rounded-2xl border-3 border-dashed border-[#A8642A] bg-[#FFF1E0] hover:bg-[#FFE4C4] flex flex-col items-center justify-center cursor-pointer overflow-hidden relative group transition">
+          <span class="text-xs font-black bg-[#FF1E7A] text-white px-3 py-0.5 rounded-full mb-1.5">選項 A</span>
+          <label for="fileInputA" class="w-full aspect-square rounded-2xl border-3 border-dashed border-[#8D5524] bg-[#FFF1E0] hover:bg-[#FFE4C4] flex flex-col items-center justify-center cursor-pointer overflow-hidden relative group transition">
             <img id="previewA" class="hidden w-full h-full object-cover" />
             <div id="placeholderA" class="text-center p-2">
               <div class="text-3xl mb-1">📸</div>
-              <p class="text-xs font-black text-[#8D5524]">點擊拍照 / 選圖</p>
-              <p class="text-[10px] font-bold text-[#C68642]">自動裁切 1:1</p>
+              <p class="text-xs font-bold text-[#8D5524]">點擊拍照 / 選圖</p>
+              <p class="text-[10px] text-[#C68642]">自動裁切 1:1</p>
             </div>
           </label>
           <input id="fileInputA" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageSelect(event, 'A')" />
@@ -123,37 +115,37 @@
 
         <!-- 選項 B -->
         <div class="flex flex-col items-center">
-          <span class="text-xs font-black bg-[#FF9F1C] text-white border-2 border-[#5C3317] px-3 py-0.5 rounded-full mb-1.5">選項 B</span>
-          <label for="fileInputB" class="w-full aspect-square rounded-2xl border-3 border-dashed border-[#A8642A] bg-[#FFF1E0] hover:bg-[#FFE4C4] flex flex-col items-center justify-center cursor-pointer overflow-hidden relative group transition">
+          <span class="text-xs font-black bg-[#FF9F1C] text-white px-3 py-0.5 rounded-full mb-1.5">選項 B</span>
+          <label for="fileInputB" class="w-full aspect-square rounded-2xl border-3 border-dashed border-[#8D5524] bg-[#FFF1E0] hover:bg-[#FFE4C4] flex flex-col items-center justify-center cursor-pointer overflow-hidden relative group transition">
             <img id="previewB" class="hidden w-full h-full object-cover" />
             <div id="placeholderB" class="text-center p-2">
-              <div class="text-3xl mb-1">🌴</div>
-              <p class="text-xs font-black text-[#8D5524]">點擊拍照 / 選圖</p>
-              <p class="text-[10px] font-bold text-[#C68642]">自動裁切 1:1</p>
+              <div class="text-3xl mb-1">📷</div>
+              <p class="text-xs font-bold text-[#8D5524]">點擊拍照 / 選圖</p>
+              <p class="text-[10px] text-[#C68642]">自動裁切 1:1</p>
             </div>
           </label>
           <input id="fileInputB" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageSelect(event, 'B')" />
         </div>
       </div>
 
-      <!-- 精確截止時間設定 -->
+      <!-- 精確截止時間設定 (預設 10 分鐘後) -->
       <div class="bg-[#FFF1E0] p-3 rounded-2xl border-2 border-[#C68642]">
-        <label class="block text-xs font-black text-[#8D5524] mb-1">⏰ 設定自動開票截止時間（幾點幾分）：</label>
+        <label class="block text-xs font-bold text-[#8D5524] mb-1">⏰ 設定自動開票截止時間（幾點幾分）：</label>
         <input id="deadlineInput" type="datetime-local" 
                class="w-full px-3 py-2 rounded-xl border-2 border-[#8D5524] bg-white text-sm font-bold text-[#4A2511] focus:outline-none" />
       </div>
 
       <button id="createPollBtn" onclick="createPoll()" 
-              class="aloha-btn-primary w-full py-3.5 rounded-2xl text-white font-black text-lg tracking-wider flex items-center justify-center gap-2">
-        <span>🌺 建立專屬 Aloha 投票連結</span>
+              class="kitty-btn-primary w-full py-3.5 rounded-2xl text-white font-black text-lg tracking-wider flex items-center justify-center gap-2">
+        <span>🌺 建立專屬投票連結</span>
       </button>
     </section>
 
     <!-- 畫面 2：投票與開票結果頁 -->
-    <section id="pollView" class="tanned-inner-panel rounded-3xl p-4 hidden space-y-4">
+    <section id="pollView" class="bg-[#FFF8F0] border-3 border-[#5C3317] rounded-3xl p-4 hidden space-y-4">
       <!-- 倒數計時橫幅 -->
       <div id="timerBanner" class="bg-[#FFE5B4] border-2 border-[#8D5524] rounded-2xl p-2.5 text-center">
-        <p id="timerLabel" class="text-xs font-black text-[#8D5524]">⏳ 距離自動開票還有</p>
+        <p id="timerLabel" class="text-xs font-bold text-[#8D5524]">⏳ 距離自動開票還有</p>
         <p id="countdownText" class="text-xl font-black text-[#D90452] tracking-widest mt-0.5">--:--:--</p>
       </div>
 
@@ -168,15 +160,14 @@
         <div id="cardA" class="bg-white border-3 border-[#C68642] rounded-2xl p-2 flex flex-col items-center transition">
           <div class="w-full aspect-square rounded-xl overflow-hidden bg-[#FFF1E0] mb-2 relative">
             <img id="pollImgA" class="w-full h-full object-cover" />
-            <span id="crownA" class="hidden absolute top-1.5 left-1.5 bg-[#FFD700] border border-[#5C3317] text-[#4A2511] text-xs font-black px-2 py-0.5 rounded-full shadow">👑 勝出</span>
+            <span id="crownA" class="hidden absolute top-1.5 left-1.5 bg-[#FFD700] text-[#4A2511] text-xs font-black px-2 py-0.5 rounded-full shadow">👑 勝出</span>
           </div>
-          <button id="voteBtnA" onclick="castVote('A')" class="aloha-btn-primary w-full py-2 rounded-xl text-white font-black text-sm">
-            投給 A 🌺
+          <button id="voteBtnA" onclick="castVote('A')" class="kitty-btn-primary w-full py-2 rounded-xl text-white font-black text-sm">
+            投給 A 💖
           </button>
-          <!-- 開票結果進度條 -->
           <div id="resultBoxA" class="hidden w-full text-center mt-1">
             <p id="scoreTextA" class="text-sm font-black text-[#D90452]">0 票 (0%)</p>
-            <div class="w-full bg-[#FFE5B4] h-2.5 rounded-full overflow-hidden mt-1 border border-[#8D5524]">
+            <div class="w-full bg-[#FFE5B4] h-2.5 rounded-full overflow-hidden mt-1">
               <div id="barA" class="bg-[#FF1E7A] h-full transition-all duration-500" style="width: 0%"></div>
             </div>
           </div>
@@ -186,15 +177,14 @@
         <div id="cardB" class="bg-white border-3 border-[#C68642] rounded-2xl p-2 flex flex-col items-center transition">
           <div class="w-full aspect-square rounded-xl overflow-hidden bg-[#FFF1E0] mb-2 relative">
             <img id="pollImgB" class="w-full h-full object-cover" />
-            <span id="crownB" class="hidden absolute top-1.5 left-1.5 bg-[#FFD700] border border-[#5C3317] text-[#4A2511] text-xs font-black px-2 py-0.5 rounded-full shadow">👑 勝出</span>
+            <span id="crownB" class="hidden absolute top-1.5 left-1.5 bg-[#FFD700] text-[#4A2511] text-xs font-black px-2 py-0.5 rounded-full shadow">👑 勝出</span>
           </div>
-          <button id="voteBtnB" onclick="castVote('B')" class="aloha-btn-primary w-full py-2 rounded-xl text-white font-black text-sm">
-            投給 B 🌴
+          <button id="voteBtnB" onclick="castVote('B')" class="kitty-btn-primary w-full py-2 rounded-xl text-white font-black text-sm">
+            投給 B 🌺
           </button>
-          <!-- 開票結果進度條 -->
           <div id="resultBoxB" class="hidden w-full text-center mt-1">
             <p id="scoreTextB" class="text-sm font-black text-[#D90452]">0 票 (0%)</p>
-            <div class="w-full bg-[#FFE5B4] h-2.5 rounded-full overflow-hidden mt-1 border border-[#8D5524]">
+            <div class="w-full bg-[#FFE5B4] h-2.5 rounded-full overflow-hidden mt-1">
               <div id="barB" class="bg-[#FF9F1C] h-full transition-all duration-500" style="width: 0%"></div>
             </div>
           </div>
@@ -202,14 +192,14 @@
       </div>
 
       <!-- 狀態提示訊息 -->
-      <p id="statusMsg" class="text-center text-xs font-black text-[#8D5524]"></p>
+      <p id="statusMsg" class="text-center text-xs font-bold text-[#8D5524]"></p>
 
       <!-- 分享連結與開新投票按鈕 -->
       <div class="pt-2 border-t-2 border-dashed border-[#C68642] flex gap-2">
-        <button onclick="copyShareUrl()" class="aloha-btn-secondary flex-1 py-2.5 rounded-xl font-black text-xs">
+        <button onclick="copyShareUrl()" class="kitty-btn-secondary flex-1 py-2.5 rounded-xl font-black text-xs">
           🔗 複製專屬連結 (?poll=)
         </button>
-        <button onclick="resetToCreate()" class="bg-[#EFE0D1] hover:bg-[#E2CCB5] border-2 border-[#8D5524] text-[#5C3317] px-3 py-2.5 rounded-xl font-black text-xs">
+        <button onclick="resetToCreate()" class="bg-[#EFE0D1] hover:bg-[#E2CCB5] text-[#5C3317] px-3 py-2.5 rounded-xl font-bold text-xs">
           ➕ 開新投票
         </button>
       </div>
@@ -218,7 +208,7 @@
     <!-- Loading 遮罩 -->
     <div id="loadingOverlay" class="hidden absolute inset-0 bg-[#FFF8F0]/90 backdrop-blur-xs rounded-[2.2rem] flex flex-col items-center justify-center z-30">
       <div class="text-4xl animate-bounce mb-2">🌺</div>
-      <p id="loadingText" class="font-black text-[#8D5524] text-sm">Aloha！Kitty 正在處理中...</p>
+      <p id="loadingText" class="font-black text-[#8D5524] text-sm">曬黑 Kitty 正在努力處理中...</p>
     </div>
   </div>
 
@@ -299,7 +289,7 @@
       const question = document.getElementById('questionInput').value.trim();
       const deadlineStr = document.getElementById('deadlineInput').value;
 
-      if (!question) return alert("🌺 Aloha！請先輸入投票題目喔！");
+      if (!question) return alert("🌺 請先輸入投票題目喔！");
       if (!compressedBase64A || !compressedBase64B) return alert("📸 請幫選項 A 和選項 B 都拍好照片喔！");
       if (!deadlineStr) return alert("⏰ 請設定開票截止時間！");
 
@@ -307,7 +297,7 @@
       if (deadlineTs <= Date.now()) return alert("⏰ 截止時間必須設定在未來喔！");
 
       const pollId = "P" + Date.now().toString(36).toUpperCase();
-      showLoading("正在上傳照片並建立 Aloha 專屬投票...");
+      showLoading("正在上傳照片並建立專屬投票...");
 
       const payload = {
         action: "create",
@@ -325,7 +315,7 @@
             body: JSON.stringify(payload)
           });
         } else {
-          localStorage.setItem("tanned_kitty_poll_" + pollId, JSON.stringify({
+          localStorage.setItem("kitty_poll_" + pollId, JSON.stringify({
             found: true,
             pollId: pollId,
             status: "voting",
@@ -362,7 +352,7 @@
           const res = await fetch(`${GAS_API_URL}?poll=${encodeURIComponent(pollId)}`);
           data = await res.json();
         } else {
-          const raw = localStorage.getItem("tanned_kitty_poll_" + pollId);
+          const raw = localStorage.getItem("kitty_poll_" + pollId);
           data = raw ? JSON.parse(raw) : { found: false };
         }
 
@@ -403,7 +393,7 @@
 
       if (isRevealed) {
         document.getElementById('timerLabel').textContent = "🎉 投票已截止・正式開票結果 🎉";
-        document.getElementById('countdownText').textContent = "ALOHA WINNER!";
+        document.getElementById('countdownText').textContent = "TIME'S UP!";
         
         document.getElementById('voteBtnA').classList.add('hidden');
         document.getElementById('voteBtnB').classList.add('hidden');
@@ -422,7 +412,7 @@
         document.getElementById('crownA').classList.toggle('hidden', !(data.votesA > data.votesB));
         document.getElementById('crownB').classList.toggle('hidden', !(data.votesB > data.votesA));
         
-        document.getElementById('statusMsg').textContent = `🌴 總投票數：${total} 票`;
+        document.getElementById('statusMsg').textContent = `總投票數：${total} 票`;
       } else {
         document.getElementById('resultBoxA').classList.add('hidden');
         document.getElementById('resultBoxB').classList.add('hidden');
@@ -434,13 +424,13 @@
           document.getElementById('voteBtnB').disabled = true;
           document.getElementById('voteBtnA').classList.add('opacity-50', 'cursor-not-allowed');
           document.getElementById('voteBtnB').classList.add('opacity-50', 'cursor-not-allowed');
-          document.getElementById('statusMsg').textContent = `🌺 你已經投給「選項 ${hasVoted}」囉！等待時間到自動開票～`;
+          document.getElementById('statusMsg').textContent = `💖 你已經投給「選項 ${hasVoted}」囉！等待時間到自動開票～`;
         } else {
           document.getElementById('voteBtnA').disabled = false;
           document.getElementById('voteBtnB').disabled = false;
           document.getElementById('voteBtnA').classList.remove('opacity-50', 'cursor-not-allowed');
           document.getElementById('voteBtnB').classList.remove('opacity-50', 'cursor-not-allowed');
-          document.getElementById('statusMsg').textContent = "☀️ 點擊喜歡的照片下方按鈕投下一票！";
+          document.getElementById('statusMsg').textContent = "👆 點擊喜歡的照片下方按鈕投下一票！";
         }
       }
     }
@@ -480,7 +470,7 @@
         } else {
           if (choice === 'A') currentPollData.votesA += 1;
           if (choice === 'B') currentPollData.votesB += 1;
-          localStorage.setItem("tanned_kitty_poll_" + currentPollId, JSON.stringify(currentPollData));
+          localStorage.setItem("kitty_poll_" + currentPollId, JSON.stringify(currentPollData));
         }
 
         localStorage.setItem("voted_" + currentPollId, choice);
@@ -495,7 +485,7 @@
     // 6. 右上角扶桑花隱藏彩蛋：房主提前強制開票
     async function triggerAdminReveal() {
       if (!currentPollId || !currentPollData || currentPollData.status === "revealed") {
-        alert("🌺 Aloha Kitty 提示：建立投票後，點擊右上角夏威夷扶桑花可以提前結束投票並開票喔！");
+        alert("🌺 曬黑 Kitty 提示：建立投票後，點擊右上角扶桑花可以提前結束投票並開票喔！");
         return;
       }
 
@@ -514,7 +504,7 @@
           });
         } else {
           currentPollData.status = "revealed";
-          localStorage.setItem("tanned_kitty_poll_" + currentPollId, JSON.stringify(currentPollData));
+          localStorage.setItem("kitty_poll_" + currentPollId, JSON.stringify(currentPollData));
         }
         await loadPoll(currentPollId, true);
       } finally {
@@ -522,10 +512,11 @@
       }
     }
 
+    // 複製專屬分享連結
     function copyShareUrl() {
       const shareUrl = `${window.location.origin}${window.location.pathname}?poll=${currentPollId}`;
       navigator.clipboard.writeText(shareUrl).then(() => {
-        alert(`🌺 專屬 Aloha 投票連結已複製！快傳到群組吧：\n${shareUrl}`);
+        alert(`🌺 專屬投票連結已複製！快傳到群組吧：\n${shareUrl}`);
       }).catch(() => {
         prompt("請手動複製下方專屬投票連結：", shareUrl);
       });
