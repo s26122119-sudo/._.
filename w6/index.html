@@ -216,10 +216,7 @@
   <canvas id="compressCanvas" width="800" height="800" class="hidden"></canvas>
 
   <script>
-    // ==========================================
-    // ✅ 已填入您的 Google Apps Script 網址
-    // ==========================================
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxRiP2DuFIa3kF7iEOesM1xuJGWJAtfgWDXQntg6d8x2rig3zr6mKazdarfhvem18k/exec"; 
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbytT-qB2UMieEdEnKoEikXbTdfYRmuDyyn8wy-ngVNOT0C-J4zG4ZfxegtIhZwlSXeW/exec"; 
 
     let compressedBase64A = "";
     let compressedBase64B = "";
@@ -246,7 +243,6 @@
       }
     });
 
-    // 1. 手機拍照 / 選圖 -> Canvas 自動置中裁切 1:1 並壓縮為 800x800 JPEG
     function handleImageSelect(event, option) {
       const file = event.target.files[0];
       if (!file) return;
@@ -283,7 +279,6 @@
       reader.readAsDataURL(file);
     }
 
-    // 2. 建立新投票
     async function createPoll() {
       const question = document.getElementById('questionInput').value.trim();
       const deadlineStr = document.getElementById('deadlineInput').value;
@@ -311,8 +306,10 @@
         if (GAS_API_URL) {
           await fetch(GAS_API_URL, {
             method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify(payload)
           });
+          await new Promise(resolve => setTimeout(resolve, 1500));
         } else {
           localStorage.setItem("kitty_poll_" + pollId, JSON.stringify({
             found: true,
@@ -340,7 +337,6 @@
       }
     }
 
-    // 3. 讀取投票資料
     async function loadPoll(pollId, silent = false) {
       currentPollId = pollId;
       if (!silent) showLoading("讀取投票資料中...");
@@ -376,7 +372,6 @@
       }
     }
 
-    // 4. 渲染投票 / 開票畫面與倒數計時
     function renderPollView(data) {
       document.getElementById('displayQuestion').textContent = data.question;
       document.getElementById('pollImgA').src = data.imgA;
@@ -451,7 +446,6 @@
       document.getElementById('countdownText').textContent = `${hrs}:${mins}:${secs}`;
     }
 
-    // 5. 送出投票 (A 或 B)
     async function castVote(choice) {
       if (localStorage.getItem("voted_" + currentPollId)) return;
       showLoading(`正在將神聖的一票投給選項 ${choice}...`);
@@ -460,12 +454,14 @@
         if (GAS_API_URL) {
           await fetch(GAS_API_URL, {
             method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
               action: "vote",
               pollId: currentPollId,
               choice: choice
             })
           });
+          await new Promise(resolve => setTimeout(resolve, 800));
         } else {
           if (choice === 'A') currentPollData.votesA += 1;
           if (choice === 'B') currentPollData.votesB += 1;
@@ -481,7 +477,6 @@
       }
     }
 
-    // 6. 右上角扶桑花隱藏彩蛋：房主提前強制開票
     async function triggerAdminReveal() {
       if (!currentPollId || !currentPollData || currentPollData.status === "revealed") {
         alert("🌺 曬黑 Kitty 提示：建立投票後，點擊右上角扶桑花可以提前結束投票並開票喔！");
@@ -496,11 +491,13 @@
         if (GAS_API_URL) {
           await fetch(GAS_API_URL, {
             method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
               action: "reveal",
               pollId: currentPollId
             })
           });
+          await new Promise(resolve => setTimeout(resolve, 800));
         } else {
           currentPollData.status = "revealed";
           localStorage.setItem("kitty_poll_" + currentPollId, JSON.stringify(currentPollData));
@@ -511,7 +508,6 @@
       }
     }
 
-    // 複製專屬分享連結
     function copyShareUrl() {
       const shareUrl = `${window.location.origin}${window.location.pathname}?poll=${currentPollId}`;
       navigator.clipboard.writeText(shareUrl).then(() => {
