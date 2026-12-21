@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>招財貓記帳本｜MeowWealth</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Zen Maru Gothic"', '"Noto Sans TC"', '"Inter"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FFF8F0',
+                        peach: { DEFAULT: '#FFB5A7', light: '#FCD5CE', dark: '#F8AD9D' },
+                        caramel: { DEFAULT: '#F4A261', light: '#FDE4CF', dark: '#E76F51' },
+                        cocoa: { DEFAULT: '#4A3B32', light: '#7F6A5C', dark: '#231B16', card: '#2D241F' },
+                        up: { DEFAULT: '#E15A64', dark: '#FF858F', bg: '#FFF0F1', 'bg-dark': 'rgba(225, 90, 100, 0.2)' },
+                        down: { DEFAULT: '#48A986', dark: '#6CE0B6', bg: '#EDF9F5', 'bg-dark': 'rgba(72, 169, 134, 0.2)' }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background-color: #FFF8F0;
+            background-image: radial-gradient(#FCD5CE 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+        .dark body {
+            background-color: #1F1916;
+            background-image: radial-gradient(#3B2F28 1px, transparent 1px);
+        }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+        @keyframes tailWag { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(16deg); } }
+        .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        .tail-wag { transform-origin: 50px 54px; animation: tailWag 1.3s ease-in-out infinite; }
+    </style>
+</head>
+<body class="text-cocoa dark:text-[#F5E6DC] transition-colors duration-300 min-h-screen flex flex-col font-sans">
+
+    <!-- 頂部簡潔導覽列 -->
+    <header class="sticky top-0 z-30 bg-[#FFF8F0]/90 dark:bg-[#231B16]/90 backdrop-blur-md border-b border-peach-light dark:border-[#3D312A]">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('overview')">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-peach to-caramel flex items-center justify-center shadow-sm">
+                        <span class="text-xl">🐱</span>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-bold leading-none text-cocoa dark:text-[#FFE8D6]">招財貓記帳本</h1>
+                        <p class="text-[11px] text-cocoa-light dark:text-[#C5AEA0] mt-0.5">簡潔療癒理財小窩</p>
+                    </div>
+                </div>
+
+                <!-- 桌面版分頁 -->
+                <nav class="hidden md:flex items-center gap-1 bg-[#FDE4CF]/60 dark:bg-[#332822] p-1 rounded-2xl">
+                    <button onclick="switchTab('overview')" data-tab="overview" class="tab-btn px-3.5 py-1.5 rounded-xl text-sm font-bold transition-all">🐾 記帳</button>
+                    <button onclick="switchTab('cat')" data-tab="cat" class="tab-btn px-3.5 py-1.5 rounded-xl text-sm font-bold transition-all">🐱 養貓</button>
+                    <button onclick="switchTab('budget')" data-tab="budget" class="tab-btn px-3.5 py-1.5 rounded-xl text-sm font-bold transition-all relative">
+                        🎯 預算
+                        <span id="navBudgetBadgeDesktop" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-up text-white text-[10px] font-bold flex items-center justify-center">!</span>
+                    </button>
+                    <button onclick="switchTab('gold')" data-tab="gold" class="tab-btn px-3.5 py-1.5 rounded-xl text-sm font-bold transition-all">🪙 黃金</button>
+                    <button onclick="switchTab('stocks')" data-tab="stocks" class="tab-btn px-3.5 py-1.5 rounded-xl text-sm font-bold transition-all relative">
+                        📈 股票
+                        <span id="navAlertBadgeDesktop" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-up text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                    </button>
+                </nav>
+
+                <!-- 右側精簡工具鈕 -->
+                <div class="flex items-center gap-1.5">
+                    <button onclick="toggleSound()" title="開關音效" class="p-2 rounded-xl bg-white dark:bg-[#332822] border border-peach-light dark:border-[#4A3B32] text-sm shadow-sm">
+                        <span id="soundIcon">🔊</span>
+                    </button>
+                    <button onclick="cycleUnitView()" id="unitToggleBtn" title="切換換算單位" class="px-2.5 py-2 rounded-xl bg-white dark:bg-[#332822] border border-peach-light dark:border-[#4A3B32] text-xs font-bold flex items-center gap-1 shadow-sm">
+                        <span id="unitIcon">💵</span>
+                        <span id="unitLabel" class="hidden sm:inline">新台幣</span>
+                    </button>
+                    <button onclick="toggleTheme()" title="切換深淺模式" class="p-2 rounded-xl bg-[#FDE4CF] dark:bg-[#3B2F28] text-sm shadow-sm">
+                        <span id="themeIcon">🌙</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 手機版分頁 -->
+            <div class="flex md:hidden items-center justify-between gap-1 pb-2.5">
+                <button onclick="switchTab('overview')" data-tab="overview" class="tab-btn-mobile flex-1 py-1.5 rounded-xl text-xs font-bold text-center">🐾 記帳</button>
+                <button onclick="switchTab('cat')" data-tab="cat" class="tab-btn-mobile flex-1 py-1.5 rounded-xl text-xs font-bold text-center">🐱 養貓</button>
+                <button onclick="switchTab('budget')" data-tab="budget" class="tab-btn-mobile flex-1 py-1.5 rounded-xl text-xs font-bold text-center relative">
+                    🎯 預算
+                    <span id="navBudgetBadgeMobile" class="hidden absolute -top-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-up text-white text-[9px] flex items-center justify-center">!</span>
+                </button>
+                <button onclick="switchTab('gold')" data-tab="gold" class="tab-btn-mobile flex-1 py-1.5 rounded-xl text-xs font-bold text-center">🪙 黃金</button>
+                <button onclick="switchTab('stocks')" data-tab="stocks" class="tab-btn-mobile flex-1 py-1.5 rounded-xl text-xs font-bold text-center relative">
+                    📈 股票
+                    <span id="navAlertBadgeMobile" class="hidden absolute -top-0.5 right-0.5 min-w-[14px] h-3.5 px-0.5 rounded-full bg-up text-white text-[9px] flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 (單一清爽容器) -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- 全域 -10% 警示橫幅 (僅在觸發時出現) -->
+        <div id="globalAlertBanner" class="hidden bg-[#FFF0F1] dark:bg-[#3B2023] border border-up/40 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
+            <div class="flex items-center gap-2.5 text-sm">
+                <span class="text-xl">😿</span>
+                <div>
+                    <span class="font-bold text-up dark:text-up-dark">股票跌破 -10% 提醒：</span>
+                    <span id="globalAlertList" class="text-xs sm:text-sm text-cocoa dark:text-[#F5E6DC]"></span>
+                </div>
+            </div>
+            <button onclick="switchTab('stocks')" class="px-3 py-1.5 rounded-xl bg-up text-white text-xs font-bold self-end sm:self-auto whitespace-nowrap">查看持股</button>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- 分頁 1：總覽與記帳 (Overview) -->
+        <!-- ============================================== -->
+        <section id="tab-overview" class="tab-panel animate-fade-in space-y-6">
+
+            <!-- 輕巧的貓咪狀態列 -->
+            <div class="bg-white/95 dark:bg-cocoa-card rounded-3xl p-4 sm:p-5 border border-peach-light dark:border-[#3D312A] shadow-sm flex flex-col sm:flex-row items-center gap-4">
+                <div onclick="switchTab('cat')" class="w-16 h-16 rounded-full bg-[#FFF8F0] dark:bg-[#231B16] flex items-center justify-center border-2 border-peach-light cursor-pointer hover:scale-105 transition-transform flex-shrink-0">
+                    <svg class="w-12 h-12" viewBox="0 0 80 80" fill="none">
+                        <path id="catTail" class="tail-wag" d="M52 54C65 53 70 42 64 33" stroke="#F4A261" stroke-width="6.5" stroke-linecap="round"/>
+                        <ellipse cx="40" cy="56" rx="19" ry="13" fill="#FFF8F0" stroke="#4A3B32" stroke-width="2.2"/>
+                        <path d="M16 32L20 11L33 21H47L60 11L64 32C68 39 67 49 60 54C55 58 48 60 40 60C32 60 25 58 20 54C13 49 12 39 16 32Z" fill="#FFF8F0" stroke="#4A3B32" stroke-width="2.2"/>
+                        <path d="M35 21V27M40 21V29M45 21V27" stroke="#F4A261" stroke-width="2.8" stroke-linecap="round"/>
+                        <path d="M21 26L24 16L32 23H21Z" fill="#FFB5A7"/>
+                        <path d="M59 26L56 16L48 23H59Z" fill="#FFB5A7"/>
+                        <ellipse cx="22" cy="43" rx="5" ry="2.8" fill="#FFB5A7" opacity="0.85"/>
+                        <ellipse cx="58" cy="43" rx="5" ry="2.8" fill="#FFB5A7" opacity="0.85"/>
+                        <g id="catFaceGroup">
+                            <circle cx="29" cy="37" r="4" fill="#4A3B32"/>
+                            <circle cx="27.5" cy="35.5" r="1.4" fill="#FFFFFF"/>
+                            <circle cx="51" cy="37" r="4" fill="#4A3B32"/>
+                            <circle cx="49.5" cy="35.5" r="1.4" fill="#FFFFFF"/>
+                            <path d="M37 41L43 41L40 44Z" fill="#E15A64"/>
+                            <path d="M34 46Q37 50 40 46Q43 50 46 46" stroke="#4A3B32" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="flex-1 w-full text-center sm:text-left">
+                    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                        <span id="catLevelBadge" class="px-2 py-0.5 rounded-full bg-caramel-dark text-white text-[11px] font-bold">Lv.1 招財幼貓</span>
+                        <span id="catMoodTag" class="text-xs font-bold text-down dark:text-down-dark">心情超開心</span>
+                        <span id="catCoinBadge" class="text-xs font-bold text-caramel-dark dark:text-[#FFD6A5]">🪙 50 金幣</span>
+                    </div>
+                    <p id="catSpeech" class="text-sm font-bold text-cocoa dark:text-[#FFE8D6] mt-1">「喵～記一筆帳可以賺金幣跟經驗值喔！」</p>
+                </div>
+                <div class="flex gap-2 flex-shrink-0">
+                    <button onclick="openCoolDownModal()" class="px-3 py-2 rounded-xl bg-[#FFF8F0] hover:bg-[#FDE4CF] dark:bg-[#332822] text-caramel-dark dark:text-[#FFD6A5] text-xs font-bold border border-peach-light dark:border-[#4A3B32]">🧊 買前冷靜</button>
+                    <button onclick="switchTab('cat')" class="px-3 py-2 rounded-xl bg-caramel hover:bg-caramel-dark text-white text-xs font-bold">去養貓</button>
+                </div>
+            </div>
+
+            <!-- 三格簡潔收支摘要 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white/95 dark:bg-cocoa-card rounded-3xl p-5 border border-peach-light dark:border-[#3D312A] shadow-sm">
+                    <p class="text-xs font-bold text-cocoa-light dark:text-[#C5AEA0]">本月總收入</p>
+                    <h3 id="summaryIncome" class="text-2xl font-bold text-down dark:text-down-dark mt-1 tabular-nums">NT$0</h3>
+                </div>
+                <div class="bg-white/95 dark:bg-cocoa-card rounded-3xl p-5 border border-peach-light dark:border-[#3D312A] shadow-sm">
+                    <p class="text-xs font-bold text-cocoa-light dark:text-[#C5AEA0]">本月總支出</p>
+                    <h3 id="summaryExpense" class="text-2xl font-bold text-up dark:text-up-dark mt-1 tabular-nums">NT$0</h3>
+                </div>
+                <div class="bg-white/95 dark:bg-cocoa-card rounded-3xl p-5 border border-peach-light dark:border-[#3D312A] shadow-sm">
+                    <p class="text-xs font-bold text-cocoa-light dark:text-[#C5AEA0]">本月結餘</p>
+                    <h3 id="summaryBalance" class="text-2xl font-bold text-cocoa dark:text-[#FFE8D6] mt-1 tabular-nums">NT$0</h3>
+                </div>
+            </div>
+
+            <!-- 記帳表單 + 支出圓餅圖 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-white/95 dark:bg-cocoa-card rounded-3xl p-5 border border-peach-light dark:border-[#3D312A] shadow-sm">
+                    <h3 class="text-sm font-bold text-cocoa dark:text-[#FFE8D6] mb-3">✏️ 新增收支（+5 EXP / +10 金幣）</h3>
+                    <form onsubmit="handleAddTransaction(event)" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#FFF8F0] dark:bg-[#231B16]">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="txType" value="expense" checked onchange="updateCategoryOptions()" class="sr-only peer">
+                                <div class="py-1.5 text-center text-xs font-bold rounded-xl text-cocoa-light peer-checked:bg-up peer-checked:text-white transition-all">支出</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="txType" value="income" onchange="updateCategoryOptions()" class="sr-only peer">
+                                <div class="py-1.5 text-center text-xs font-bold rounded-xl text-cocoa-light peer-checked:bg-down peer-checked:text-white transition-all">收入</div>
+                            </label>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <select id="txCategory" class="px-3 py-2 text-sm rounded-xl border border-peach-light dark:border-[#4A3B32] bg-[#FFF8F0] dark:bg-[#231B16]"></select>
+                            <input type="date" id="txDate" required class="px-3 py-2 text-sm rounded-xl border border-peach-light dark:border-[#4A3B32] bg-[#FFF8F0] dark:bg-[#231B16]">
+                        </div>
+                        <input type="number" id="txAmount" min="1" required placeholder="金額 (NT$)" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-peach-light dark:border-[#4A3B32] bg-[#FFF8F0] dark:bg-[#231B16] tabular-nums">
+                        <input type="text" id="txNote" placeholder="備註（選填）" class="w-full px-3 py-2 text-sm rounded-xl border border-peach-light dark:border-[#4A3B32] bg-[#FFF8F0] dark:bg-[#231B16]">
+                        <button type="submit" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-caramel to-caramel-dark text-white text-sm font-bold shadow-sm active:scale-95 transition-transform">🐾 記一筆</button>
+                    </form>
+                </div>
+
+                <div class="lg:col-span-7 bg-white/95 dark:bg-cocoa-card rounded-3xl p-5 border border-peach-light dark:border-[#3D312A] shadow-sm flex flex-col">
+                    <h3 class="text-sm font-bold text-cocoa dark:text-[#FFE8D6] mb-3">📊 支出分類佔比</h3>
+                    <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                        <div class="relative h-48 flex items-center justify-center">
+                            <canvas id="expenseChart"></canvas>
+                            <div id="chartEmptyState" class="hidden text-xs font-bold text-cocoa-light">尚無支出資料</div>
+                        </div>
+                        <div id="chartLegend" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 交易明細 -->
+            <div class="bg-white/95 dark:bg-cocoa-card rounded-3xl border border-peach-light dark:border-[#3D312A] shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-peach-light/60 dark:border-[#3D312A] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h3 class="text-sm font-bold text-cocoa dark:text-[#FFE8D6]">📜 收支明細</h3>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="filterSearch" oninput="renderTransactions()" placeholder="搜尋..." class="px-3 py-1.5 text-xs rounded-xl border border-peach-light dark:border-[#4A3B32] bg-[#FFF8F0] dark:bg-[#231B16] w-32">
+                        <select id="filterType" onchange="renderTransactions()" class="px-2 py-1.5 text-xs rounded-xl border border-peach-light dark:border-[#4A3B32] bg-[#FFF8F0] dark:bg-[#231B16]">
+                            <option value="all">全部</option>
+                            <option value="expense">支出</option>
+                            <option value="income">收入</option>
+                        </select>
+                        <button onclick="exportCSV()" class="px-3 py-1.5 rounded-xl bg-[#FDE4CF] dark:bg-[#3B2F28] text-xs font-bold">匯出 CSV</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-[#FFF8F0] dark:bg-[#231B16] text-xs font-bold text-cocoa-light border-b border-peach-light/60 dark:border-[#3D312A]">
+                                <th class="py-2.5 px-4">日期</th>
+                                <th class="py-2.5 px-4">分類</th>
+                                <th class="py-2.5 px-4">備註</th>
+                                <th class="py-2.5 px-4 text-right">金額</th>
+                                <th class="py-2.5 px-4 text-center w-12">刪</th>
+                            </tr>
+                        </thead>
+                        <tbody id="txTableBody" class="divide-y divide-peach-light/40 dark:divide-[#3D312A]"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- 分頁 2：養貓小屋 (Cat Room) -->
+        <!-- ============================================== -->
+        <section id="tab-cat" class="tab-panel hidden animate-fade-in space-y-6">
+            <div class="bg-gradient-to-b from-[#FDE4CF]/70 to-white dark:from-[#3B2F28] dark:to-cocoa-card rounded-3xl p-6 border border-peach-light dark:border-[#3D312A] shadow-sm flex flex-col items-center text-center">
+                <div class="w-full flex items-center justify-between mb-2">
+                    <span id="roomCatLevelBadge" class="px-3 py-1 rounded-full bg-caramel-dark text-white text-xs font-bold">Lv.1 招財幼貓</span>
+                    <span class="px-3 py-1 rounded-full bg-white dark:bg-[#231B16] text-caramel-dark dark:text-[#FFD6A5] text-xs font-bold border border-peach-light">🪙 金幣：<span id="roomCatCoins">50</span></span>
+                </div>
+
+                <!-- 大型互動 Q 版貓咪 -->
+                <div class="relative my-3 cursor-pointer" onclick="petCat()">
+                    <div class="w-40 h-40 rounded-full bg-[#FFF8F0] dark:bg-[#231B16] flex items-center justify-center border-4 border-peach-light shadow-md hover:scale-105 transition-transform">
+                        <svg class="w-32 h-32 animate-float" viewBox="0 0 80 80" fill="none">
+                            <path class="tail-wag" d="M52 54C65 53 70 42 64 33" stroke="#F4A261" stroke-width="6.5" stroke-linecap="round"/>
+                            <ellipse cx="40" cy="56" rx="19" ry="13" fill="#FFF8F0" stroke="#4A3B32" stroke-width="2.2"/>
+                            <path d="M16 32L20 11L33 21H47L60 11L64 32C68 39 67 49 60 54C55 58 48 60 40 60C32 60 25 58 20 54C13 49 12 39 16 32Z" fill="#FFF8F0" stroke="#4A3B32" stroke-width="2.2"/>
+                            <path d="M35 21V27M40 21V29M45 21V27" stroke="#F4A261" stroke-width="2.8" stroke-linecap="round"/>
+                            <path d="M21 26L24 16L32 23H21Z" fill="#FFB5A7"/>
+                            <path d="M59 26L56 16L48 23H59Z" fill="#FFB5A7"/>
+                            <ellipse cx="22" cy="43" rx="5" ry="2.8" fill="#FFB5A7" opacity="0.85"/>
+                            <ellipse cx="58" cy="43" rx="5" ry="2.8" fill="#FFB5A7" opacity="0.85"/>
+                            <circle cx="29" cy="37" r="4" fill="#4A3B32"/>
+                            <circle cx="27.5" cy="35.5" r="1.4" fill="#FFFFFF"/>
+                            <circle cx="51" cy="37" r="4" fill="#4A3B32"/>
+                            <circle cx="49.5" cy="35.5" r="1.4" fill="#FFFFFF"/>
+                            <path d="M37 41L43 41L40 44Z" fill="#E15A64"/>
+                            <path d="M34 46Q37 50 40 46Q43 50 46 46" stroke="#4A3B32" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+                            <path d="M26 57Q40 62 54 57" stroke="#E15A64" stroke-width="4" stroke-linecap="round"/>
+                            <circle cx="40" cy="60" r="4.8" fill="#F9C74F" stroke="#4A3B32" stroke-width="1.6"/>
+                            <g id="roomCatOutfitLayer"></g>
+                        </svg>
+                    </div>
+                    <span id="petHeartBubble" class="hidden absolute -top-2 right-2 text-3xl animate-bounce">💖</span>
+                </div>
+
+                <h3 class="text-lg font-bold text-cocoa dark:text-[#FFE8D6]">招財橘喵</h3>
+                <p id="roomCatSpeech" class="text-sm text-cocoa-light dark:text-[#C5AEA0] mt-1">「喵嗚～點我摸摸，或買罐罐給我吃吧！」</p>
+                <button onclick="petCat()" class="mt-4 px-5 py-2 rounded-2xl bg-white dark:bg-[#4A3B32] text-caramel-dark dark:text-[#FFE8D6] text-sm font-bold shadow-sm border border-peach active:scale-95 transition-transform">🤚 摸摸牠 (+3 EXP)</button>
+            </div>
+
+            <!-- 狀態條 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white/95 dark:bg-cocoa-card rounded-3xl p-4 border border-peach-light dark:border-[#3D312A] space-y-1.5">
+                    <div class="flex justify-between text-xs font-bold"><span>🌿 經驗值</span><span id="roomExpText" class="tabular-nums">20 / 50</span></div>
+                    <div class="w-full h-2.5 bg-[#FFF8F0] dark:bg-[#231B16] rounded-full overflow-hidden"><div id="roomExpBar" class="h-full bg-caramel rounded-full transition-all" style="width:40%"></div></div>
+                </div>
+                <div class="bg-white/95 dark:bg-cocoa-card rounded-3xl p-4 border border-peach-light dark:border-[#3D312A] space-y-1.5">
+                    <div class="flex justify-between text-xs font-bold"><span>🍖 飽食度</span><span id="roomHungerText" class="tabular-nums">80 / 100</span></div>
+                    <div class="w-full h-2.5 bg-[#FFF8F0] dark:bg-[#231B16] rounded-full overflow-hidden"><div id="roomHungerBar" class="h-full bg-down rounded-full transition-all" style="width:80%"></div></div>
+                </div>
+                <div class="bg-white/95 dark:bg-cocoa-card rounded-3xl p-4 border border-peach-light dark:border-[#3D312A] space-y-1.5">
+                    <div class="flex justify-between text-xs font-bold"><span>💖 親密度</span><span id="roomAffectionText" class="tabular-nums">60 / 100</span></div>
+                    <div class="w-full h-2.5 bg-[#FFF8F0] dark:bg-[#231B16] rounded-full overflow-hidden"><div id="roomAffectionBar" class="h-full bg-up rounded-full transition-all" style="width:60%"></div></div>
+                </div>
+            </div>
+
+            <!-- 罐罐小舖 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <button onclick="buyCatFood('fish', 10, 15, 10, 5)" class="bg-white/95 dark:bg-cocoa-card p-4 rounded-3xl border border-peach-light dark:border-[#3D312A] text-left hover:border-caramel active:scale-95 transition-all">
+                    <div class="flex justify-between items-center mb-1"><span class="text-2xl">🐟</span><span class="text-xs font-bold text-caramel-dark">10 金幣</span></div>
+                    <p class="font-bold text-sm">香酥小魚乾</p>
+                    <p class="text-[11px] text-cocoa-light">飽食 +15 / EXP +10</p>
+                </button>
+                <button onclick="buyCatFood('can', 25, 35, 30, 12)" class="bg-white/95 dark:bg-cocoa-card p-4 rounded-3xl border border-peach-light dark:border-[#3D312A] text-left hover:border-caramel active:scale-95 transition-all">
+                    <div class="flex justify-between items-center mb-1"><span class="text-2xl">🥫</span><span class="text-xs font-bold text-caramel-dark">25 金幣</span></div>
+                    <p class="font-bold text-sm">鮮魚主食罐</p>
+                    <p class="text-[11px] text-cocoa-light">飽食 +35 / EXP +30</p>
+                </button>
+                <button onclick="buyCatFood('puree', 50, 60, 70, 25)" class="bg-white/95 dark:bg-cocoa-card p-4 rounded-3xl border border-peach-light dark:border-[#3D312A] text-left hover:border-caramel active:scale-95 transition-all">
+                    <div class="flex justify-between items-center mb-1"><span class="text-2xl">🍨</span><span class="text-xs font-bold text-caramel-dark">50 金幣</span></div>
+                    <p class="font-bold text-sm">高級肉泥點心</p>
+                    <p class="text-[11px] text-cocoa-light">飽食 +60 / EXP +70</p>
+                </button>
+            </div>
+
+            <!-- 貓咪裝扮間 -->
+            <div class="bg-white/95 dark:bg-cocoa-card rounded-3xl p-5 border border-peach-light dark:border-[#3D312A] space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-cocoa dark:text-[#FFE8D6]">🎀 貓咪裝扮間</h3>
+                    <span class="text-xs text-cocoa-light">用金幣解鎖配件</span>
+                </div>
+                <div id="catOutfitGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5"></div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- 分頁 3：預算規劃 (Budget) -->
+        <!-- ============================================== -->
+        <section id="tab-budget" class="tab-panel hidden animate-fade-in space-y-6">
+            <div class="bg-white/95 dark:bg-cocoa-card rounded-3xl p-5 border border-peach-light dark:border-[#3D312A] shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-bold text-cocoa dark:text-[#FFE8D6]">🎯 本月總預算進度</h3>
+                        <p id="budgetStatusMessage" class="text-xs text-cocoa-light mt-0.5">控制得很棒 😺</p>
+                    </div>
+                    <button onclick="openBudgetEditModal()" class="px-3.5 py-1.5 rounded-xl bg-caramel text-white text-xs font-bold">編輯預算</button>
+                </div>
+                <div class="space-y-2">
+                    <div class="flex justify-between text-xs font-bold">
+                        <span>已花費 <span id="budgetTotalSpent" class="tabular-nums text-up">NT$0</span></span>
+                        <span id="budgetTotalPct" class="tabular-nums">0%</span>
+                    </div>
+                    <div class="w-full h-3 bg-[#FFF8F0] dark:bg-[#231B16] rounded-full overflow-hidden">
+                        <div id="budgetTotalBar" class="h-full bg-down rounded-full transition-all" style="width:0%"></div>
+                    </div>
+                    <div class="flex justify-between text-xs text-cocoa-light tabular-nums">
+                        <span>總上限：<span id="budgetTotalLimit">NT$0</span></span>
+                        <span>剩餘：<span id="budgetTotalRemaining">NT$0</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="budgetCategoriesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- 分頁 4：黃金市價 (Gold) -->
+        <!-- ============================================== -->
+        <section id="tab-gold" class="tab-panel hidden animate-fade-in space-y-6">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-cocoa dark:text-[#FFE8D6]">🪙 台灣黃金參考牌價</h3>
+                <button onclick="openGoldEditModal()" class="px-3.5 py-1.5 rounded-xl bg-caramel text-white text-xs font-bold">更新牌價</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div class="bg-white/95 dark:bg-cocoa-card rounded-3xl p-4 border border-peach-light dark:border-[#3D312A]">
+                    <p class="text-xs font-bold text-cocoa-light">存摺買進 / g</p>
+                    <h4 id="goldPassbookBuy" class="text-lg font-bold tabular-nums mt-1">NT$0</h4>
+                </div>
+                <div class="bg-white/95 dark:bg-cocoa-card rounded-3xl p-4 border border-peach-light dark:border-[#3D312A]">
+                    <p class="text-xs font-bold text-cocoa-light">存摺賣出 / g</p>
+                    <h4 id="goldPassbookSell" class="text-lg font-bold tabular-nums mt-1">NT$0</h4>
+                </div>
+                <div class="bg-white/95 dark:bg-cocoa-card rounded-3xl p-4 border border-peach-light dark:border-[#3D312A]">
+                    <p class="text-xs font-bold text-cocoa-light">銀樓買進 / 錢</p>
+                    <h4 id="goldJewelryBuy" class="text-lg font-bold tabular-nums mt-1">NT$0</h4>
+                </div>
+                <div class="bg-white/95 dark:bg-cocoa-card rounded-3xl p-4 border border-peach-light dark:border-[#3D312A]">
+                    <p class="text-xs font-bold text-cocoa-light">銀樓賣出 / 錢</p>
+                    <h4 id="goldJewelrySell" class="text-lg font-bold tabular-nums mt-1">NT$0</h4>
+                </div>
+            </div>
+
+            <div class="bg-white/95 dark:bg-cocoa-card rounded-3xl p-5 border border-peach-light dark:border-[#3D312A] space-y-4">
+                <h4 class="text-sm font-bold text-cocoa dark:text-[#FFE8D6]">⚖️ 黃金換算與一鍵記帳</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <select id="calcSource" onchange="calculateGold()" class="px-3 py-2 text-sm rounded-xl border border-peach-light dark:border-[#4A3B32] bg-[#FFF8F0] dark:bg-[#231B16]">
+                        <option value="passbook_buy">存摺買進</option>
+                        <option value="passbook_sell">存摺賣出</option>
+                        <option value="jewelry_buy">銀樓買進</option>
+                        <option value="jewelry_sell">銀樓賣出</option>
+                    </select>
+                    <select id="calcUnit" onchange="calculateGold()" class="px-3 py-2 text-sm rounded-xl border border-peach-light dark:border-[#4A3B32] bg-[#FFF8F0] dark:bg-[#231B16]">
+                        <option value="gram">公克 (g)</option>
+                        <option value="qian">台錢 (1錢=3.75g)</option>
+                    </select>
+                    <input type="number" id="calcAmount" value="1" min="0" step="0.1" oninput="calculateGold()" class="px-3 py-2 text-sm font-bold rounded-xl border border-peach-light dark:border-[#4A3B32] bg-[#FFF8F0] dark:bg-[#231B16] tabular-nums">
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-peach-light/60 dark:border-[#3D312A]">
+                    <div>
+                        <span class="text-xs text-cocoa-light">換算金額：</span>
+                        <span id="calcResult" class="text-xl font-bold text-caramel-dark dark:text-[#FFD6A5] tabular-nums">NT$0</span>
+                    </div>
+                    <button onclick="recordGoldTransaction()" class="px-4 py-2 rounded-2xl bg-caramel hover:bg-caramel-dark text-white text-xs font-bold">一鍵記帳</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- 分頁 5：股票市價 (Stocks) -->
+        <!-- ============================================== -->
+        <section id="tab-stocks" class="tab-panel hidden animate-fade-in space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-white/95 dark:bg-cocoa-card rounded-3xl p-5 border border-peach-light dark:border-[#3D312A]">
+                    <p class="text-xs font-bold text-cocoa-light">總市值</p>
+                    <h3 id="stockTotalValue" class="text-2xl font-bold tabular-nums mt-1">NT$0</h3>
+                    <p id="stockTotalCost" class="text-xs text-cocoa-light mt-1">總成本 NT$0</p>
+                </div>
+                <div class="bg-white/95 dark:bg-cocoa-card rounded-3xl p-5 border border-peach-light dark:border-[#3D312A]">
+                    <p class="text-xs font-bold text-cocoa-light">未實現總損益</p>
+                    <h3 id="stockTotalPnL" class="text-2xl font-bold tabular-nums mt-1">NT$0</h3>
+                    <p id="stockTotalROI" class="text-xs font-bold mt-1">報酬率 0.00%</p>
+                </div>
+            </div>
+
+            <div class="bg-white/95 dark:bg-cocoa-card rounded-3xl border border-peach-light dark:border-[#3D312A] overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-peach-light/60 dark:border-[#3D312A] flex flex-wrap items-center justify-between gap-3">
+                    <h3 class="text-sm font-bold">📈 自選股（低於成本 10% 自動提醒）</h3>
+                    <button onclick="openStockModal()" class="px-3.5 py-1.5 rounded-xl bg-caramel text-white text-xs font-bold">+ 新增股票</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-[#FFF8F0] dark:bg-[#231B16] text-xs font-bold text-cocoa-light border-b border-peach-light/60 dark:border-[#3D312A]">
+                                <th class="py-2.5 px-4">名稱 / 代號</th>
+                                <th class="py-2.5 px-4 text-right">市價</th>
+                                <th class="py-2.5 px-4 text-right">股數 / 成本</th>
+                                <th class="py-2.5 px-4 text-right">損益</th>
+                                <th class="py-2.5 px-4 text-center w-20">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stockTableBody" class="divide-y divide-peach-light/40 dark:divide-[#3D312A]"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 彈窗：買前冷靜 10 秒 -->
+    <div id="coolDownModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-cocoa/45 backdrop-blur-sm">
+        <div class="bg-white dark:bg-cocoa-card rounded-3xl p-6 w-full max-w-sm space-y-4 shadow-2xl border border-peach-light">
+            <div class="flex justify-between items-center"><h3 class="font-bold text-base">🧊 買前冷靜 10 秒</h3><button onclick="closeModal('coolDownModal')" class="text-xl">×</button></div>
+            <input type="text" id="coolItemName" placeholder="想買什麼呢？" class="w-full px-3 py-2 text-sm rounded-xl border border-peach-light bg-[#FFF8F0] dark:bg-[#231B16]">
+            <input type="number" id="coolItemPrice" value="1500" oninput="updateCoolDownCalc()" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-peach-light bg-[#FFF8F0] dark:bg-[#231B16] tabular-nums">
+            <div class="p-3 rounded-2xl bg-[#FFF8F0] dark:bg-[#231B16] text-xs space-y-1.5">
+                <div class="flex justify-between"><span>🍱 餐飲預算</span><span id="coolFoodDays" class="font-bold">0 天份</span></div>
+                <div class="flex justify-between"><span>🪙 相當黃金</span><span id="coolGoldGrams" class="font-bold">0.00 g</span></div>
+                <div class="flex justify-between"><span>🧋 / 🥫 換算</span><span id="coolLifeUnits" class="font-bold">0 杯 / 0 罐</span></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="handleCoolDownResist()" class="py-2.5 rounded-2xl bg-down text-white text-xs font-bold">忍住不買 (+30金幣)</button>
+                <button onclick="handleCoolDownBuy()" class="py-2.5 rounded-2xl bg-[#FDE4CF] text-cocoa text-xs font-bold">還是買吧</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 彈窗：預算編輯 -->
+    <div id="budgetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-cocoa/45 backdrop-blur-sm">
+        <div class="bg-white dark:bg-cocoa-card rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
+            <div class="flex justify-between items-center"><h3 class="font-bold">編輯預算上限</h3><button onclick="closeModal('budgetModal')" class="text-xl">×</button></div>
+            <form onsubmit="saveBudgetSettings(event)" class="space-y-3">
+                <div><label class="text-xs font-bold">本月總預算 (NT$)</label><input type="number" id="editTotalBudgetInput" required class="w-full px-3 py-2 text-sm rounded-xl border border-peach-light bg-[#FFF8F0] dark:bg-[#231B16] mt-1"></div>
+                <div id="editCategoryBudgetsList" class="grid grid-cols-2 gap-2"></div>
+                <button type="submit" class="w-full py-2.5 rounded-2xl bg-caramel text-white text-sm font-bold">儲存</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 彈窗：黃金更新 -->
+    <div id="goldModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-cocoa/45 backdrop-blur-sm">
+        <div class="bg-white dark:bg-cocoa-card rounded-3xl p-6 w-full max-w-sm space-y-3 shadow-2xl">
+            <div class="flex justify-between items-center"><h3 class="font-bold">更新黃金牌價</h3><button onclick="closeModal('goldModal')" class="text-xl">×</button></div>
+            <form onsubmit="saveGoldPrices(event)" class="space-y-3">
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="text-xs">存摺買進</label><input type="number" id="editPassbookBuy" required class="w-full px-3 py-2 text-sm rounded-xl border border-peach-light bg-[#FFF8F0] dark:bg-[#231B16]"></div>
+                    <div><label class="text-xs">存摺賣出</label><input type="number" id="editPassbookSell" required class="w-full px-3 py-2 text-sm rounded-xl border border-peach-light bg-[#FFF8F0] dark:bg-[#231B16]"></div>
+                    <div><label class="text-xs">銀樓買進</label><input type="number" id="editJewelryBuy" required class="w-full px-3 py-2 text-sm rounded-xl border border-peach-light bg-[#FFF8F0] dark:bg-[#231B16]"></div>
+                    <div><label class="text-xs">銀樓賣出</label><input type="number" id="editJewelrySell" required class="w-full px-3 py-2 text-sm rounded-xl border border-peach-light bg-[#FFF8F0] dark:bg-[#231B16]"></div>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-2xl bg-caramel text-white text-sm font-bold">儲存</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 彈窗：股票新增/編輯 -->
+    <div id="stockModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-cocoa/45 backdrop-blur-sm">
+        <div class="bg-white dark:bg-cocoa-card rounded-3xl p-6 w-full max-w-sm space-y-3 shadow-2xl">
+            <div class="flex justify-between items-center"><h3 id="stockModalTitle" class="font-bold">新增股票</h3><button onclick="closeModal('stockModal')" class="text-xl">×</button></div>
+            <form onsubmit="saveStock(event)" class="space-y-3">
+                <input type="hidden" id="editStockId">
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="text" id="stockSymbol" required placeholder="代號 (2330)" class="px-3 py-2 text-sm rounded-xl border border-peach-light bg-[#FFF8F0] dark:bg-[#231B16]">
+                    <input type="text" id="stockName" required placeholder="名稱 (台積電)" class="px-3 py-2 text-sm rounded-xl border border-peach-light bg-[#FFF8F0] dark:bg-[#231B16]">
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <input type="number" step="0.01" id="stockPrice" required placeholder="市價" class="px-3 py-2 text-sm rounded-xl border border-peach-light bg-[#FFF8F0] dark:bg-[#231B16]">
+                    <input type="number" step="1" id="stockShares" required placeholder="股數" class="px-3 py-2 text-sm rounded-xl border border-peach-light bg-[#FFF8F0] dark:bg-[#231B16]">
+                    <input type="number" step="0.01" id="stockAvgCost" required placeholder="成本" class="px-3 py-2 text-sm rounded-xl border border-peach-light bg-[#FFF8F0] dark:bg-[#231B16]">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-2xl bg-caramel text-white text-sm font-bold">儲存</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast 通知 -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transition-all duration-300 translate-y-2 opacity-0">
+        <div id="toastBox" class="px-4 py-2.5 rounded-2xl bg-cocoa text-[#FFF8F0] text-sm font-bold shadow-lg flex items-center gap-2">
+            <span id="toastIcon">🐾</span>
+            <span id="toastText">已儲存</span>
+        </div>
+    </div>
+
+    <script>
+        const CATEGORIES = {
+            expense: ['餐飲', '交通', '娛樂', '購物', '居住', '投資', '其他'],
+            income: ['薪資', '獎金', '投資', '其他']
+        };
+        const CHART_COLORS = ['#F4A261', '#FFB5A7', '#E15A64', '#48A986', '#9B89B3', '#F9C74F', '#8D7B68'];
+        const DEFAULT_TRANSACTIONS = [
+            { id: 't1', type: 'income', category: '薪資', amount: 65000, date: '2026-12-05', note: '12月份本薪' },
+            { id: 't2', type: 'expense', category: '居住', amount: 15000, date: '2026-12-06', note: '房租' },
+            { id: 't3', type: 'expense', category: '餐飲', amount: 4200, date: '2026-12-12', note: '日常外食與罐罐' },
+            { id: 't4', type: 'expense', category: '投資', amount: 10000, date: '2026-12-18', note: '定期定額 0050' },
+            { id: 't5', type: 'expense', category: '交通', amount: 1280, date: '2026-12-10', note: 'TPASS 月票' }
+        ];
+        const DEFAULT_BUDGET = { total: 40000, categories: { '餐飲': 4000, '交通': 2000, '娛樂': 2500, '購物': 3000, '居住': 16000, '投資': 10000, '其他': 2500 } };
+        const DEFAULT_GOLD = { passbookBuy: 3864, passbookSell: 3908, jewelryBuy: 14100, jewelrySell: 15300 };
+        const DEFAULT_STOCKS = [
+            { id: 's1', symbol: '2330', name: '台積電', price: 2195, shares: 100, avgCost: 1850 },
+            { id: 's2', symbol: '0050', name: '元大台灣50', price: 93.25, shares: 1000, avgCost: 82.5 },
+            { id: 's3', symbol: '2408', name: '南亞科', price: 302.0, shares: 200, avgCost: 345 }
+        ];
+        const CAT_LEVELS = [
+            { lv: 1, title: 'Lv.1 招財幼貓', minExp: 0, nextExp: 50 },
+            { lv: 2, title: 'Lv.2 存錢小虎', minExp: 50, nextExp: 120 },
+            { lv: 3, title: 'Lv.3 股市大橘', minExp: 120, nextExp: 250 },
+            { lv: 4, title: 'Lv.4 黃金貓王', minExp: 250, nextExp: 500 }
+        ];
+        const CAT_OUTFITS = [
+            { id: 'none', name: '原味橘貓', icon: '🐱', cost: 0 },
+            { id: 'bow', name: '蝴蝶領結', icon: '🎀', cost: 20 },
+            { id: 'glasses', name: '酷酷墨鏡', icon: '😎', cost: 40 },
+            { id: 'crown', name: '招財皇冠', icon: '👑', cost: 60 },
+            { id: 'strawhat', name: '渡假草帽', icon: '👒', cost: 50 },
+            { id: 'wizard', name: '魔法小帽', icon: '🧙', cost: 80 }
+        ];
+        const UNIT_VIEWS = {
+            twd: { label: '新台幣', icon: '💵' },
+            drink: { label: '手搖飲', icon: '🧋' },
+            can: { label: '貓罐頭', icon: '🥫' },
+            gold: { label: '黃金(g)', icon: '🪙' }
+        };
+
+        let transactions = JSON.parse(localStorage.getItem('wf_transactions')) || [...DEFAULT_TRANSACTIONS];
+        let budgetData = JSON.parse(localStorage.getItem('wf_budget')) || JSON.parse(JSON.stringify(DEFAULT_BUDGET));
+        let goldData = JSON.parse(localStorage.getItem('wf_gold')) || { ...DEFAULT_GOLD };
+        let stocks = JSON.parse(localStorage.getItem('wf_stocks')) || [...DEFAULT_STOCKS];
+        let catState = JSON.parse(localStorage.getItem('wf_cat_state')) || { exp: 20, coins: 50, hunger: 80, affection: 60, ownedOutfits: ['none'], equippedOutfit: 'none' };
+        if (!catState.ownedOutfits) catState.ownedOutfits = ['none'];
+        if (!catState.equippedOutfit) catState.equippedOutfit = 'none';
+        let currentUnitView = localStorage.getItem('wf_unit_view') || 'twd';
+        let soundEnabled = localStorage.getItem('wf_sound_enabled') !== 'false';
+        let audioCtx = null;
+        let expenseChartInstance = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('wf_theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.getElementById('themeIcon').textContent = '☀️';
+            }
+            document.getElementById('txDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+            updateUnitToggleUI();
+            updateCategoryOptions();
+            switchTab('overview');
+            renderAll();
+        });
+
+        function renderAll() {
+            renderTransactions();
+            renderBudget();
+            renderGold();
+            renderStocks();
+            renderCatCompanion();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabId}`);
+            if (target) target.classList.remove('hidden');
+            document.querySelectorAll('.tab-btn, .tab-btn-mobile').forEach(btn => {
+                const active = btn.dataset.tab === tabId;
+                btn.classList.toggle('bg-white', active);
+                btn.classList.toggle('dark:bg-[#4A3B32]', active);
+                btn.classList.toggle('text-caramel-dark', active);
+                btn.classList.toggle('shadow-sm', active);
+            });
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('wf_theme', isDark ? 'dark' : 'light');
+            document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            localStorage.setItem('wf_sound_enabled', soundEnabled);
+            document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playSound('coin');
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            if (type === 'meow') {
+                osc.frequency.setValueAtTime(520, now);
+                osc.frequency.exponentialRampToValueAtTime(860, now + 0.14);
+                osc.frequency.exponentialRampToValueAtTime(600, now + 0.35);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+                osc.start(now); osc.stop(now + 0.4);
+            } else if (type === 'coin') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(988, now);
+                osc.frequency.setValueAtTime(1318, now + 0.07);
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                osc.start(now); osc.stop(now + 0.27);
+            } else if (type === 'eat') {
+                osc.frequency.setValueAtTime(320, now);
+                osc.frequency.exponentialRampToValueAtTime(180, now + 0.1);
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                osc.start(now); osc.stop(now + 0.14);
+            } else {
+                osc.frequency.setValueAtTime(420, now);
+                osc.frequency.setValueAtTime(330, now + 0.12);
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                osc.start(now); osc.stop(now + 0.27);
+            }
+        }
+
+        function formatNT(num) {
+            const sign = num < 0 ? '-' : '';
+            const abs = Math.abs(num);
+            if (currentUnitView === 'drink') return `${sign}${(abs / 65).toFixed(1)} 杯`;
+            if (currentUnitView === 'can') return `${sign}${(abs / 45).toFixed(1)} 罐`;
+            if (currentUnitView === 'gold') return `${sign}${(abs / (goldData.passbookBuy || 3864)).toFixed(2)} g`;
+            return `${sign}NT$${abs.toLocaleString('zh-TW')}`;
+        }
+
+        function cycleUnitView() {
+            const order = ['twd', 'drink', 'can', 'gold'];
+            currentUnitView = order[(order.indexOf(currentUnitView) + 1) % order.length];
+            localStorage.setItem('wf_unit_view', currentUnitView);
+            updateUnitToggleUI();
+            renderAll();
+        }
+
+        function updateUnitToggleUI() {
+            document.getElementById('unitIcon').textContent = UNIT_VIEWS[currentUnitView].icon;
+            document.getElementById('unitLabel').textContent = UNIT_VIEWS[currentUnitView].label;
+        }
+
+        function updateCategoryOptions() {
+            const type = document.querySelector('input[name="txType"]:checked').value;
+            document.getElementById('txCategory').innerHTML = CATEGORIES[type].map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+
+        function handleAddTransaction(e) {
+            e.preventDefault();
+            const type = document.querySelector('input[name="txType"]:checked').value;
+            const amount = parseInt(document.getElementById('txAmount').value, 10);
+            if (!amount || amount <= 0) return;
+            transactions.unshift({
+                id: 't_' + Date.now(),
+                type,
+                category: document.getElementById('txCategory').value,
+                date: document.getElementById('txDate').value,
+                amount,
+                note: document.getElementById('txNote').value.trim()
+            });
+            localStorage.setItem('wf_transactions', JSON.stringify(transactions));
+            document.getElementById('txAmount').value = '';
+            document.getElementById('txNote').value = '';
+            catState.coins = (catState.coins || 0) + 10;
+            addCatExp(5);
+            playSound('coin');
+            renderAll();
+            showToast('記帳成功！+5 EXP, +10 金幣', '🪙');
+        }
+
+        function deleteTransaction(id) {
+            transactions = transactions.filter(t => t.id !== id);
+            localStorage.setItem('wf_transactions', JSON.stringify(transactions));
+            renderAll();
+        }
+
+        function renderTransactions() {
+            const income = transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+            const expense = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+            document.getElementById('summaryIncome').textContent = formatNT(income);
+            document.getElementById('summaryExpense').textContent = formatNT(expense);
+            document.getElementById('summaryBalance').textContent = formatNT(income - expense);
+
+            const q = document.getElementById('filterSearch').value.trim().toLowerCase();
+            const ft = document.getElementById('filterType').value;
+            const filtered = transactions.filter(t => {
+                if (ft !== 'all' && t.type !== ft) return false;
+                if (q && !(t.note + t.category).toLowerCase().includes(q)) return false;
+                return true;
+            });
+
+            document.getElementById('txTableBody').innerHTML = filtered.map(t => `
+                <tr class="hover:bg-[#FFF8F0]/70 dark:hover:bg-[#332822]/50">
+                    <td class="py-2.5 px-4 text-xs tabular-nums">${t.date}</td>
+                    <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-xs font-bold bg-[#FDE4CF] dark:bg-[#3B2F28]">${t.category}</span></td>
+                    <td class="py-2.5 px-4 text-xs">${t.note || '-'}</td>
+                    <td class="py-2.5 px-4 text-right font-bold tabular-nums ${t.type === 'income' ? 'text-down' : 'text-up'}">${t.type === 'income' ? '+' : '-'}${formatNT(t.amount)}</td>
+                    <td class="py-2.5 px-4 text-center"><button onclick="deleteTransaction('${t.id}')" class="text-xs opacity-60 hover:opacity-100">🗑️</button></td>
+                </tr>
+            `).join('');
+
+            renderChart();
+        }
+
+        function renderChart() {
+            const sums = {};
+            transactions.filter(t => t.type === 'expense').forEach(t => sums[t.category] = (sums[t.category] || 0) + t.amount);
+            const labels = Object.keys(sums);
+            const data = Object.values(sums);
+            const canvas = document.getElementById('expenseChart');
+            const empty = document.getElementById('chartEmptyState');
+            if (expenseChartInstance) expenseChartInstance.destroy();
+            if (!labels.length) {
+                canvas.classList.add('hidden');
+                empty.classList.remove('hidden');
+                document.getElementById('chartLegend').innerHTML = '';
+                return;
+            }
+            canvas.classList.remove('hidden');
+            empty.classList.add('hidden');
+            expenseChartInstance = new Chart(canvas, {
+                type: 'doughnut',
+                data: { labels, datasets: [{ data, backgroundColor: CHART_COLORS, borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { display: false } } }
+            });
+            const total = data.reduce((a, b) => a + b, 0);
+            document.getElementById('chartLegend').innerHTML = labels.map((l, i) => `
+                <div class="flex items-center justify-between">
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:${CHART_COLORS[i % CHART_COLORS.length]}"></span>${l}</span>
+                    <span class="font-bold tabular-nums">${((data[i] / total) * 100).toFixed(0)}%</span>
+                </div>
+            `).join('');
+        }
+
+        function exportCSV() {
+            const csv = '\uFEFF日期,類型,分類,金額,備註\n' + transactions.map(t => `${t.date},${t.type === 'income' ? '收入' : '支出'},${t.category},${t.amount},"${t.note || ''}"`).join('\n');
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+            a.download = '招財貓記帳本.csv';
+            a.click();
+        }
+
+        function renderBudget() {
+            const limit = budgetData.total || 0;
+            const spent = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+            const pct = limit > 0 ? (spent / limit) * 100 : 0;
+            document.getElementById('budgetTotalLimit').textContent = formatNT(limit);
+            document.getElementById('budgetTotalSpent').textContent = formatNT(spent);
+            document.getElementById('budgetTotalRemaining').textContent = formatNT(limit - spent);
+            document.getElementById('budgetTotalPct').textContent = `${pct.toFixed(0)}%`;
+            const bar = document.getElementById('budgetTotalBar');
+            bar.style.width = `${Math.min(100, pct)}%`;
+            bar.className = `h-full rounded-full transition-all ${pct >= 100 ? 'bg-up' : pct >= 80 ? 'bg-caramel' : 'bg-down'}`;
+            document.getElementById('budgetStatusMessage').textContent = pct >= 100 ? '超支啦 🙀' : pct >= 80 ? '快接近上限囉～' : '控制得很棒 😺';
+
+            let hasOver = false;
+            document.getElementById('budgetCategoriesGrid').innerHTML = CATEGORIES.expense.map(cat => {
+                const cLimit = budgetData.categories[cat] || 0;
+                const cSpent = transactions.filter(t => t.type === 'expense' && t.category === cat).reduce((s, t) => s + t.amount, 0);
+                const cPct = cLimit > 0 ? (cSpent / cLimit) * 100 : 0;
+                if (cPct >= 100) hasOver = true;
+                return `
+                    <div class="bg-white/95 dark:bg-cocoa-card rounded-3xl p-4 border border-peach-light dark:border-[#3D312A] space-y-2">
+                        <div class="flex justify-between text-xs font-bold"><span>${cat}</span><span class="${cPct >= 100 ? 'text-up' : ''}">${cPct.toFixed(0)}%</span></div>
+                        <div class="w-full h-2 bg-[#FFF8F0] dark:bg-[#231B16] rounded-full overflow-hidden"><div class="h-full ${cPct >= 100 ? 'bg-up' : cPct >= 80 ? 'bg-caramel' : 'bg-down'}" style="width:${Math.min(100, cPct)}%"></div></div>
+                        <div class="flex justify-between text-[11px] text-cocoa-light tabular-nums"><span>${formatNT(cSpent)}</span><span>上限 ${formatNT(cLimit)}</span></div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('navBudgetBadgeDesktop').classList.toggle('hidden', !hasOver);
+            document.getElementById('navBudgetBadgeMobile').classList.toggle('hidden', !hasOver);
+        }
+
+        function openBudgetEditModal() {
+            document.getElementById('editTotalBudgetInput').value = budgetData.total || 0;
+            document.getElementById('editCategoryBudgetsList').innerHTML = CATEGORIES.expense.map(cat => `
+                <div><label class="text-[11px] font-bold">${cat}</label><input type="number" data-cat-budget="${cat}" value="${budgetData.categories[cat] || 0}" class="w-full px-2.5 py-1.5 text-sm rounded-xl border border-peach-light bg-[#FFF8F0] dark:bg-[#231B16]"></div>
+            `).join('');
+            document.getElementById('budgetModal').classList.remove('hidden');
+        }
+
+        function saveBudgetSettings(e) {
+            e.preventDefault();
+            budgetData.total = parseInt(document.getElementById('editTotalBudgetInput').value, 10) || 0;
+            document.querySelectorAll('[data-cat-budget]').forEach(i => budgetData.categories[i.dataset.catBudget] = parseInt(i.value, 10) || 0);
+            localStorage.setItem('wf_budget', JSON.stringify(budgetData));
+            renderBudget();
+            closeModal('budgetModal');
+            showToast('已儲存預算設定');
+        }
+
+        function renderGold() {
+            document.getElementById('goldPassbookBuy').textContent = `NT$${goldData.passbookBuy.toLocaleString()}`;
+            document.getElementById('goldPassbookSell').textContent = `NT$${goldData.passbookSell.toLocaleString()}`;
+            document.getElementById('goldJewelryBuy').textContent = `NT$${goldData.jewelryBuy.toLocaleString()}`;
+            document.getElementById('goldJewelrySell').textContent = `NT$${goldData.jewelrySell.toLocaleString()}`;
+            calculateGold();
+        }
+
+        function calculateGold() {
+            const src = document.getElementById('calcSource').value;
+            const unit = document.getElementById('calcUnit').value;
+            const amt = parseFloat(document.getElementById('calcAmount').value) || 0;
+            const grams = unit === 'gram' ? amt : amt * 3.75;
+            const pricePerGram = src === 'passbook_buy' ? goldData.passbookBuy
+                : src === 'passbook_sell' ? goldData.passbookSell
+                : src === 'jewelry_buy' ? goldData.jewelryBuy / 3.75 : goldData.jewelrySell / 3.75;
+            document.getElementById('calcResult').textContent = formatNT(Math.round(grams * pricePerGram));
+        }
+
+        function recordGoldTransaction() {
+            const text = document.getElementById('calcResult').textContent;
+            const amount = parseInt(text.replace(/[^0-9]/g, ''), 10) || 0;
+            if (!amount) return;
+            transactions.unshift({ id: 't_' + Date.now(), type: 'expense', category: '投資', date: new Date().toISOString().split('T')[0], amount, note: '黃金換算記帳' });
+            localStorage.setItem('wf_transactions', JSON.stringify(transactions));
+            renderAll();
+            playSound('coin');
+            showToast('已將黃金記帳！');
+        }
+
+        function openGoldEditModal() {
+            document.getElementById('editPassbookBuy').value = goldData.passbookBuy;
+            document.getElementById('editPassbookSell').value = goldData.passbookSell;
+            document.getElementById('editJewelryBuy').value = goldData.jewelryBuy;
+            document.getElementById('editJewelrySell').value = goldData.jewelrySell;
+            document.getElementById('goldModal').classList.remove('hidden');
+        }
+
+        function saveGoldPrices(e) {
+            e.preventDefault();
+            goldData = {
+                passbookBuy: parseInt(document.getElementById('editPassbookBuy').value, 10),
+                passbookSell: parseInt(document.getElementById('editPassbookSell').value, 10),
+                jewelryBuy: parseInt(document.getElementById('editJewelryBuy').value, 10),
+                jewelrySell: parseInt(document.getElementById('editJewelrySell').value, 10)
+            };
+            localStorage.setItem('wf_gold', JSON.stringify(goldData));
+            renderGold();
+            closeModal('goldModal');
+            showToast('已更新黃金牌價');
+        }
+
+        function renderStocks() {
+            let totalValue = 0, totalCost = 0;
+            const alerts = [];
+            document.getElementById('stockTableBody').innerHTML = stocks.map(s => {
+                const mv = s.price * s.shares, cost = s.avgCost * s.shares, pnl = mv - cost;
+                const roi = cost > 0 ? (pnl / cost) * 100 : 0;
+                const isAlert = cost > 0 && roi <= -10;
+                if (isAlert) alerts.push(`${s.name}(${roi.toFixed(1)}%)`);
+                totalValue += mv; totalCost += cost;
+                return `
+                    <tr class="${isAlert ? 'bg-[#FFF0F1] dark:bg-[#3B2023]/60' : ''}">
+                        <td class="py-2.5 px-4">
+                            <div class="font-bold">${s.name} ${isAlert ? '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-up text-white">-10%</span>' : ''}</div>
+                            <div class="text-xs text-cocoa-light">${s.symbol}</div>
+                        </td>
+                        <td class="py-2.5 px-4 text-right font-bold tabular-nums">${s.price}</td>
+                        <td class="py-2.5 px-4 text-right text-xs tabular-nums">${s.shares}股 / $${s.avgCost}</td>
+                        <td class="py-2.5 px-4 text-right font-bold tabular-nums ${pnl >= 0 ? 'text-up' : 'text-down'}">${pnl >= 0 ? '+' : ''}${formatNT(Math.round(pnl))} (${roi.toFixed(1)}%)</td>
+                        <td class="py-2.5 px-4 text-center">
+                            <button onclick="openStockModal('${s.id}')" class="mr-1">✏️</button>
+                            <button onclick="deleteStock('${s.id}')">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const totalPnL = totalValue - totalCost;
+            document.getElementById('stockTotalValue').textContent = formatNT(Math.round(totalValue));
+            document.getElementById('stockTotalCost').textContent = `總成本 ${formatNT(Math.round(totalCost))}`;
+            document.getElementById('stockTotalPnL').textContent = `${totalPnL >= 0 ? '+' : ''}${formatNT(Math.round(totalPnL))}`;
+            document.getElementById('stockTotalPnL').className = `text-2xl font-bold tabular-nums mt-1 ${totalPnL >= 0 ? 'text-up' : 'text-down'}`;
+            document.getElementById('stockTotalROI').textContent = `報酬率 ${totalCost > 0 ? ((totalPnL / totalCost) * 100).toFixed(2) : '0.00'}%`;
+
+            const banner = document.getElementById('globalAlertBanner');
+            const bd = document.getElementById('navAlertBadgeDesktop');
+            const bm = document.getElementById('navAlertBadgeMobile');
+            if (alerts.length) {
+                banner.classList.remove('hidden');
+                document.getElementById('globalAlertList').textContent = alerts.join('、');
+                bd.textContent = alerts.length; bd.classList.remove('hidden');
+                bm.textContent = alerts.length; bm.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+                bd.classList.add('hidden'); bm.classList.add('hidden');
+            }
+        }
+
+        function openStockModal(id = null) {
+            if (id) {
+                const s = stocks.find(x => x.id === id);
+                document.getElementById('stockModalTitle').textContent = '編輯股票';
+                document.getElementById('editStockId').value = s.id;
+                document.getElementById('stockSymbol').value = s.symbol;
+                document.getElementById('stockName').value = s.name;
+                document.getElementById('stockPrice').value = s.price;
+                document.getElementById('stockShares').value = s.shares;
+                document.getElementById('stockAvgCost').value = s.avgCost;
+            } else {
+                document.getElementById('stockModalTitle').textContent = '新增股票';
+                document.getElementById('editStockId').value = '';
+                document.getElementById('stockSymbol').value = '';
+                document.getElementById('stockName').value = '';
+                document.getElementById('stockPrice').value = '';
+                document.getElementById('stockShares').value = '';
+                document.getElementById('stockAvgCost').value = '';
+            }
+            document.getElementById('stockModal').classList.remove('hidden');
+        }
+
+        function saveStock(e) {
+            e.preventDefault();
+            const id = document.getElementById('editStockId').value;
+            const obj = {
+                id: id || 's_' + Date.now(),
+                symbol: document.getElementById('stockSymbol').value.trim(),
+                name: document.getElementById('stockName').value.trim(),
+                price: parseFloat(document.getElementById('stockPrice').value),
+                shares: parseInt(document.getElementById('stockShares').value, 10),
+                avgCost: parseFloat(document.getElementById('stockAvgCost').value)
+            };
+            if (id) {
+                const idx = stocks.findIndex(x => x.id === id);
+                if (idx !== -1) stocks[idx] = obj;
+            } else stocks.push(obj);
+            localStorage.setItem('wf_stocks', JSON.stringify(stocks));
+            renderStocks();
+            closeModal('stockModal');
+            if (obj.avgCost > 0 && ((obj.price - obj.avgCost) / obj.avgCost) <= -0.10) {
+                playSound('alert');
+                showToast(`注意！${obj.name} 跌破 -10% 囉！`, '😿');
+            }
+        }
+
+        function deleteStock(id) {
+            stocks = stocks.filter(x => x.id !== id);
+            localStorage.setItem('wf_stocks', JSON.stringify(stocks));
+            renderStocks();
+        }
+
+        function getCatLevelInfo(exp) {
+            let cur = CAT_LEVELS[0];
+            for (const l of CAT_LEVELS) if (exp >= l.minExp) cur = l;
+            return cur;
+        }
+
+        function addCatExp(pts) {
+            catState.exp = (catState.exp || 0) + pts;
+            localStorage.setItem('wf_cat_state', JSON.stringify(catState));
+        }
+
+        function renderCatCompanion() {
+            const lvl = getCatLevelInfo(catState.exp || 0);
+            const pct = lvl.lv === 4 ? 100 : Math.min(100, ((catState.exp - lvl.minExp) / (lvl.nextExp - lvl.minExp)) * 100);
+            document.getElementById('catLevelBadge').textContent = lvl.title;
+            document.getElementById('catCoinBadge').textContent = `🪙 ${catState.coins || 0} 金幣`;
+            document.getElementById('roomCatLevelBadge').textContent = lvl.title;
+            document.getElementById('roomCatCoins').textContent = catState.coins || 0;
+            document.getElementById('roomExpText').textContent = lvl.lv === 4 ? `${catState.exp} (MAX)` : `${catState.exp} / ${lvl.nextExp}`;
+            document.getElementById('roomExpBar').style.width = `${Math.max(8, pct)}%`;
+            document.getElementById('roomHungerText').textContent = `${catState.hunger} / 100`;
+            document.getElementById('roomHungerBar').style.width = `${catState.hunger}%`;
+            document.getElementById('roomAffectionText').textContent = `${catState.affection} / 100`;
+            document.getElementById('roomAffectionBar').style.width = `${catState.affection}%`;
+            renderCatOutfits();
+        }
+
+        function getOutfitSVG(outfitId) {
+            if (outfitId === 'crown') {
+                return `<path d="M26 20L30 9L40 16L50 9L54 20Z" fill="#FFD166" stroke="#4A3B32" stroke-width="1.8" stroke-linejoin="round"/><circle cx="40" cy="14" r="1.8" fill="#E15A64"/>`;
+            }
+            if (outfitId === 'bow') {
+                return `<path d="M31 53L40 57L31 61Z" fill="#E15A64" stroke="#4A3B32" stroke-width="1.4" stroke-linejoin="round"/><path d="M49 53L40 57L49 61Z" fill="#E15A64" stroke="#4A3B32" stroke-width="1.4" stroke-linejoin="round"/><circle cx="40" cy="57" r="3" fill="#FFB5A7" stroke="#4A3B32" stroke-width="1.3"/>`;
+            }
+            if (outfitId === 'glasses') {
+                return `<rect x="21" y="32" width="15" height="9" rx="3" fill="#2D241F" stroke="#4A3B32" stroke-width="1.4"/><rect x="44" y="32" width="15" height="9" rx="3" fill="#2D241F" stroke="#4A3B32" stroke-width="1.4"/><path d="M36 35H44" stroke="#2D241F" stroke-width="2.2"/><path d="M24 34L27 34" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/><path d="M47 34L50 34" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/>`;
+            }
+            if (outfitId === 'strawhat') {
+                return `<ellipse cx="40" cy="19" rx="22" ry="5" fill="#F4D35E" stroke="#4A3B32" stroke-width="1.8"/><path d="M27 19C27 10 53 10 53 19Z" fill="#F4D35E" stroke="#4A3B32" stroke-width="1.8"/><path d="M27 16Q40 19 53 16" stroke="#E15A64" stroke-width="2.6" fill="none"/>`;
+            }
+            if (outfitId === 'wizard') {
+                return `<ellipse cx="40" cy="20" rx="20" ry="4.5" fill="#5E548E" stroke="#4A3B32" stroke-width="1.8"/><path d="M26 20L40 3L54 20Z" fill="#5E548E" stroke="#4A3B32" stroke-width="1.8" stroke-linejoin="round"/><circle cx="40" cy="13" r="2" fill="#FFD166"/>`;
+            }
+            return '';
+        }
+
+        function renderCatOutfits() {
+            const svg = getOutfitSVG(catState.equippedOutfit || 'none');
+            const miniLayer = document.getElementById('miniCatOutfitLayer');
+            const roomLayer = document.getElementById('roomCatOutfitLayer');
+            if (miniLayer) miniLayer.innerHTML = svg;
+            if (roomLayer) roomLayer.innerHTML = svg;
+
+            const grid = document.getElementById('catOutfitGrid');
+            if (!grid) return;
+            grid.innerHTML = CAT_OUTFITS.map(item => {
+                const owned = (catState.ownedOutfits || ['none']).includes(item.id);
+                const equipped = (catState.equippedOutfit || 'none') === item.id;
+                return `
+                    <button onclick="selectOrBuyOutfit('${item.id}')" class="p-3 rounded-2xl border text-center transition-all active:scale-95 ${equipped ? 'bg-[#FDE4CF] dark:bg-[#4A3B32] border-caramel shadow-sm' : 'bg-[#FFF8F0] dark:bg-[#231B16] border-peach-light dark:border-[#3D312A] hover:border-caramel'}">
+                        <div class="text-2xl mb-1">${item.icon}</div>
+                        <div class="text-xs font-bold text-cocoa dark:text-[#FFE8D6]">${item.name}</div>
+                        <div class="text-[10px] font-bold mt-0.5 ${equipped ? 'text-caramel-dark dark:text-[#FFD6A5]' : owned ? 'text-down' : 'text-cocoa-light'}">${equipped ? '穿戴中' : owned ? '已擁有' : `🪙 ${item.cost}`}</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectOrBuyOutfit(outfitId) {
+            const item = CAT_OUTFITS.find(o => o.id === outfitId);
+            if (!item) return;
+            if (!catState.ownedOutfits) catState.ownedOutfits = ['none'];
+            if (catState.ownedOutfits.includes(outfitId)) {
+                catState.equippedOutfit = outfitId;
+                playSound('meow');
+                showToast(`已換上「${item.name}」`, item.icon);
+            } else {
+                if ((catState.coins || 0) < item.cost) {
+                    playSound('alert');
+                    showToast('金幣不夠買這件裝扮喵！', '😿');
+                    return;
+                }
+                catState.coins -= item.cost;
+                catState.ownedOutfits.push(outfitId);
+                catState.equippedOutfit = outfitId;
+                playSound('coin');
+                showToast(`解鎖並換上「${item.name}」！`, item.icon);
+            }
+            localStorage.setItem('wf_cat_state', JSON.stringify(catState));
+            renderCatCompanion();
+        }
+
+        function petCat() {
+            playSound('meow');
+            const b = document.getElementById('petHeartBubble');
+            b.classList.remove('hidden');
+            setTimeout(() => b.classList.add('hidden'), 1000);
+            catState.affection = Math.min(100, (catState.affection || 0) + 2);
+            addCatExp(3);
+            renderCatCompanion();
+            showToast('呼嚕呼嚕～+3 EXP', '💖');
+        }
+
+        function buyCatFood(type, cost, hungerAdd, expAdd, affAdd) {
+            if ((catState.coins || 0) < cost) {
+                playSound('alert');
+                showToast('金幣不夠喵！快去記帳吧～', '😿');
+                return;
+            }
+            playSound('eat');
+            catState.coins -= cost;
+            catState.hunger = Math.min(100, (catState.hunger || 0) + hungerAdd);
+            catState.affection = Math.min(100, (catState.affection || 0) + affAdd);
+            addCatExp(expAdd);
+            renderCatCompanion();
+            showToast(`餵食成功！+${expAdd} EXP`, '😻');
+        }
+
+        function openCoolDownModal() {
+            updateCoolDownCalc();
+            document.getElementById('coolDownModal').classList.remove('hidden');
+        }
+
+        function updateCoolDownCalc() {
+            const p = parseFloat(document.getElementById('coolItemPrice').value) || 0;
+            const daily = (budgetData.categories['餐飲'] || 4000) / 30;
+            document.getElementById('coolFoodDays').textContent = `${(p / daily).toFixed(1)} 天份`;
+            document.getElementById('coolGoldGrams').textContent = `${(p / (goldData.passbookBuy || 3864)).toFixed(2)} g`;
+            document.getElementById('coolLifeUnits').textContent = `${Math.floor(p / 65)} 杯 / ${Math.floor(p / 45)} 罐`;
+        }
+
+        function handleCoolDownResist() {
+            catState.coins = (catState.coins || 0) + 30;
+            addCatExp(20);
+            playSound('coin');
+            renderCatCompanion();
+            closeModal('coolDownModal');
+            showToast('忍住不買！+20 EXP, +30 金幣', '🎉');
+        }
+
+        function handleCoolDownBuy() {
+            const p = parseFloat(document.getElementById('coolItemPrice').value) || 0;
+            const n = document.getElementById('coolItemName').value.trim() || '冷靜後購買';
+            closeModal('coolDownModal');
+            switchTab('overview');
+            document.querySelector('input[name="txType"][value="expense"]').checked = true;
+            updateCategoryOptions();
+            document.getElementById('txCategory').value = '購物';
+            document.getElementById('txAmount').value = Math.round(p);
+            document.getElementById('txNote').value = n;
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        let toastTimer = null;
+        function showToast(msg, icon = '🐾') {
+            const t = document.getElementById('toast');
+            document.getElementById('toastIcon').textContent = icon;
+            document.getElementById('toastText').textContent = msg;
+            t.classList.remove('hidden', 'translate-y-2', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                t.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => t.classList.add('hidden'), 250);
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
